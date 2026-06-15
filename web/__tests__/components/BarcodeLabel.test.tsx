@@ -1,22 +1,12 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import BarcodeLabel from '@/components/BarcodeLabel'
-
-vi.mock('jsbarcode', () => ({
-  default: vi.fn(),
-}))
-
-import JsBarcode from 'jsbarcode'
 
 const MOCK_PROPS = {
   name: 'Bookshelf A',
   locationPath: ['Living Room', 'Bookshelf A'],
   code: 'BSA001',
 }
-
-beforeEach(() => {
-  vi.clearAllMocks()
-})
 
 describe('BarcodeLabel — rendering', () => {
   it('renders the location name', () => {
@@ -40,36 +30,18 @@ describe('BarcodeLabel — rendering', () => {
     expect(screen.queryByText(/›/)).not.toBeInTheDocument()
   })
 
-  it('renders an SVG element for the barcode', () => {
+  it('renders an SVG element for the QR code', () => {
     const { container } = render(<BarcodeLabel {...MOCK_PROPS} />)
     expect(container.querySelector('svg')).toBeInTheDocument()
   })
-})
 
-describe('BarcodeLabel — jsbarcode integration', () => {
-  it('calls JsBarcode with the code on mount', () => {
-    render(<BarcodeLabel {...MOCK_PROPS} />)
-    expect(JsBarcode).toHaveBeenCalledWith(
-      expect.anything(),
-      'BSA001',
-      expect.objectContaining({ format: 'CODE128' })
-    )
-  })
+  it('renders a different QR code when code prop changes', () => {
+    const { rerender, container } = render(<BarcodeLabel {...MOCK_PROPS} code="AAA" />)
+    const svgBefore = container.querySelector('svg')!.outerHTML
 
-  it('calls JsBarcode with displayValue: true', () => {
-    render(<BarcodeLabel {...MOCK_PROPS} />)
-    expect(JsBarcode).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.any(String),
-      expect.objectContaining({ displayValue: true })
-    )
-  })
+    rerender(<BarcodeLabel {...MOCK_PROPS} code="BBB" />)
+    const svgAfter = container.querySelector('svg')!.outerHTML
 
-  it('re-calls JsBarcode with updated code when code prop changes', () => {
-    const { rerender } = render(<BarcodeLabel {...MOCK_PROPS} code="OLD" />)
-    rerender(<BarcodeLabel {...MOCK_PROPS} code="NEW" />)
-    expect(JsBarcode).toHaveBeenCalledTimes(2)
-    const lastCall = (JsBarcode as ReturnType<typeof vi.fn>).mock.calls[1]
-    expect(lastCall[1]).toBe('NEW')
+    expect(svgBefore).not.toBe(svgAfter)
   })
 })
