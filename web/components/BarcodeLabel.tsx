@@ -9,13 +9,15 @@ interface Props {
 export default function BarcodeLabel({ name, locationPath, code }: Props) {
   return (
     <div className="border border-gray-300 p-3 flex gap-1 break-inside-avoid bg-white">
-      <div className="flex-4/5">
+      <div className="flex-[0_0_80%]">
         <p className="font-semibold text-sm leading-tight text-gray-900">{name}</p>
         {locationPath.length > 0 && (
           <p className="text-xs text-gray-500 leading-tight">{locationPath.join(' › ')}</p>
+
         )}
+        <p className="mt-1 text-xs text-gray-700 font-mono leading-none"><span className="font-semibold">Code:</span> {code}</p>
       </div>
-      <div className="flex-1/5">
+      <div className="flex-[0_0_20%]">
         <QRCode
           value={code}
           size={256}
